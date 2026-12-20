@@ -4,912 +4,218 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DOTS — Ultimate Edition</title>
+<title>HTML Editor</title>
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap');
-
-:root{
- --bg:#090e1c;
- --panel:#111d32;
- --panel2:#1a2b45;
- --text:#f4f8ff;
- --muted:#91a5c3;
- --accent:#ff9f43;
- --accent2:#36e0c5;
- --line:#506783;
- --p1:#ff3333;
- --p2:#48c8ff;
- --border:#ffffff1c;
- --glow:#36e0c5;
+* {
+    box-sizing: border-box;
 }
 
-*{box-sizing:border-box}
-
-body{
- margin:0;
- min-height:100vh;
- background:
-  radial-gradient(ellipse at 5% 0%,#193b5b 0%,transparent 40%),
-  radial-gradient(ellipse at 100% 90%,#38204f 0%,transparent 38%),
-  var(--bg);
- color:var(--text);
- font-family:Inter,Arial,sans-serif;
- overflow-x:hidden;
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: white;
 }
 
-body:before{
- content:"";
- position:fixed;
- inset:0;
- pointer-events:none;
- opacity:.18;
- background-image:
-  linear-gradient(#ffffff09 1px,transparent 1px),
-  linear-gradient(90deg,#ffffff09 1px,transparent 1px);
- background-size:35px 35px;
- z-index:-1;
+header {
+    padding: 15px;
+    border-bottom: 1px solid #ddd;
+    font-size: 24px;
+    font-weight: bold;
 }
 
-button,select{font:inherit}
-button{cursor:pointer}
-
-#app{
- max-width:1150px;
- margin:auto;
- padding:22px;
+.toolbar {
+    padding: 12px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
-.screen{display:none;animation:appear .4s ease}
-.screen.active{display:block}
-
-@keyframes appear{
- from{opacity:0;transform:translateY(12px)}
- to{opacity:1;transform:translateY(0)}
+button {
+    border: none;
+    padding: 10px 18px;
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 15px;
 }
 
-.hero{
- text-align:center;
- padding:55px 15px 35px;
+.run, .save {
+    background: #04AA6D;
+    color: white;
 }
 
-.eyebrow{
- display:inline-block;
- color:var(--accent2);
- font-size:11px;
- letter-spacing:4px;
- font-weight:900;
- border:1px solid var(--border);
- background:var(--panel);
- padding:10px 18px;
- border-radius:30px;
+.normal {
+    background: #e7e9eb;
+    color: black;
 }
 
-.hero h1{
- font-family:Orbitron,sans-serif;
- font-size:clamp(43px,8vw,86px);
- line-height:1.1;
- margin:20px 0;
- letter-spacing:-3px;
- background:linear-gradient(110deg,var(--text),var(--accent2),var(--accent));
- background-clip:text;
- -webkit-background-clip:text;
- color:transparent;
- filter:drop-shadow(0 5px 18px #36e0c533);
+#saveBox {
+    display: none;
+    padding: 12px;
+    margin: 0 12px;
+    background: #f1f1f1;
+    border-radius: 5px;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
 }
 
-.hero p{
- color:var(--muted);
- font-size:16px;
- line-height:1.8;
+#filename {
+    padding: 10px;
+    font-size: 15px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
 }
 
-.menu-card{
- max-width:530px;
- margin:15px auto;
- padding:28px;
- background:linear-gradient(145deg,var(--panel),var(--panel2));
- border:1px solid var(--border);
- border-radius:28px;
- box-shadow:0 25px 70px #0004;
- position:relative;
- overflow:hidden;
+.workspace {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    padding: 10px;
+    height: calc(100vh - 115px);
 }
 
-.menu-card:before{
- content:"";
- position:absolute;
- top:0;left:10%;
- width:80%;height:2px;
- background:linear-gradient(90deg,transparent,var(--accent2),transparent);
+.panel {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
 }
 
-.btn{
- border:1px solid transparent;
- border-radius:14px;
- padding:16px 22px;
- font-weight:800;
- transition:.2s;
- letter-spacing:.4px;
+.panel h3 {
+    margin: 5px 0 10px;
 }
 
-.btn:hover{
- transform:translateY(-3px);
- filter:brightness(1.13);
+textarea {
+    width: 100%;
+    flex: 1;
+    resize: none;
+    padding: 15px;
+    font-family: monospace;
+    font-size: 15px;
+    border: 1px solid #ccc;
+    outline: none;
 }
 
-.primary{
- width:100%;
- color:#101827;
- background:linear-gradient(110deg,var(--accent),var(--accent2));
- box-shadow:0 8px 25px #36e0c52b;
+iframe {
+    width: 100%;
+    flex: 1;
+    border: 1px solid #ccc;
+    background: white;
 }
 
-.secondary{
- color:var(--text);
- background:var(--panel2);
- border:1px solid var(--border);
-}
-.secondary:hover{border-color:var(--accent2)}
+@media (max-width: 700px) {
+    .workspace {
+        flex-direction: column;
+        height: auto;
+    }
 
-.menu-buttons{
- display:grid;
- gap:12px;
-}
-
-.menu-buttons .btn{width:100%}
-
-.mode-grid{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:14px;
- margin-top:20px;
-}
-
-.mode-card{
- border:1px solid var(--border);
- background:linear-gradient(145deg,var(--panel2),var(--panel));
- color:var(--text);
- border-radius:20px;
- padding:25px 12px;
- cursor:pointer;
- transition:.25s;
- position:relative;
- overflow:hidden;
-}
-.mode-card:hover{
- border-color:var(--accent2);
- transform:translateY(-5px);
- box-shadow:0 12px 30px #0003;
-}
-.mode-icon{font-size:38px}
-.mode-card h3{
- font-family:Orbitron,sans-serif;
- font-size:13px;
- letter-spacing:1px;
-}
-.mode-card p{color:var(--muted);font-size:12px}
-
-.section-title{
- font-family:Orbitron,sans-serif;
- text-align:center;
- font-size:23px;
- letter-spacing:2px;
- margin:15px 0 25px;
-}
-
-.settings-card{
- max-width:600px;
- margin:auto;
- padding:27px;
- background:var(--panel);
- border:1px solid var(--border);
- border-radius:24px;
- box-shadow:0 15px 45px #0002;
-}
-
-.setting{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:15px;
- padding:18px 0;
- border-bottom:1px solid var(--border);
-}
-.setting:last-child{border:0}
-.setting-info{text-align:left}
-.setting-info strong{display:block;font-size:14px}
-.setting-info small{color:var(--muted);font-size:12px}
-
-select{
- background:var(--panel2);
- color:var(--text);
- border:1px solid var(--border);
- padding:11px;
- border-radius:11px;
- max-width:155px;
-}
-
-input[type=checkbox]{
- width:22px;height:22px;
- accent-color:var(--accent2);
- cursor:pointer;
-}
-
-.back{margin:20px 0}
-
-.game-header{
- display:flex;
- justify-content:space-between;
- align-items:center;
- flex-wrap:wrap;
- gap:15px;
- margin-bottom:22px;
-}
-
-.game-title{
- font-family:Orbitron,sans-serif;
- font-size:23px;
- letter-spacing:1px;
-}
-.game-title span{color:var(--accent2)}
-
-.badge{
- background:var(--panel2);
- color:var(--accent2);
- border:1px solid var(--border);
- padding:10px 15px;
- border-radius:10px;
- font-size:11px;
- font-weight:900;
- letter-spacing:1px;
-}
-
-.score-grid{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:13px;
- margin-bottom:20px;
-}
-
-.score-card{
- background:linear-gradient(145deg,var(--panel),var(--panel2));
- border:1px solid var(--border);
- border-radius:19px;
- padding:19px;
- text-align:left;
- position:relative;
- overflow:hidden;
- transition:.2s;
-}
-.score-card.active{
- border-color:var(--accent2);
- box-shadow:0 0 0 2px color-mix(in srgb,var(--accent2) 20%,transparent);
-}
-.score-card:after{
- content:"";
- position:absolute;
- right:-25px;top:-40px;
- width:110px;height:110px;
- border-radius:50%;
- background:var(--player);
- opacity:.15;
- filter:blur(15px);
-}
-.score-name{
- font-size:12px;
- letter-spacing:1px;
- font-weight:900;
- color:var(--player);
-}
-.score-number{
- font-family:Orbitron,sans-serif;
- font-size:38px;
- margin-top:7px;
-}
-.score-sub{color:var(--muted);font-size:11px}
-
-.turn-banner{
- text-align:center;
- background:var(--panel);
- border:1px solid var(--border);
- padding:16px;
- border-radius:13px;
- margin-bottom:17px;
- font-weight:800;
- font-size:14px;
- box-shadow:0 5px 20px #0002;
-}
-
-.board-wrap{
- padding:18px;
- background:linear-gradient(145deg,var(--panel),var(--panel2));
- border:1px solid var(--border);
- border-radius:25px;
- box-shadow:0 20px 55px #0003;
-}
-
-#board{
- width:100%;
- max-width:600px;
- display:block;
- margin:auto;
- touch-action:manipulation;
-}
-
-.dot{fill:var(--text)}
-
-.line{
- stroke:var(--line);
- stroke-width:9;
- stroke-linecap:round;
- pointer-events:none;
-}
-.line.p1{
- stroke:var(--p1);
- filter:drop-shadow(0 0 5px var(--p1));
-}
-.line.p2{
- stroke:var(--p2);
- filter:drop-shadow(0 0 5px var(--p2));
-}
-
-.hit{
- stroke:transparent;
- stroke-width:32;
- stroke-linecap:round;
- cursor:pointer;
-}
-.hit:hover{stroke:var(--accent2);opacity:.3}
-
-/* Newly claimed boxes slide smoothly into place */
-.box-fill{
- animation:boxSlideIn .55s cubic-bezier(.2,.8,.2,1) both;
- transform-box:fill-box;
- transform-origin:center;
-}
-
-@keyframes boxSlideIn{
- 0%{
-  opacity:0;
-  transform:translateY(-35px) scale(.75);
- }
- 65%{
-  opacity:.8;
-  transform:translateY(5px) scale(1.04);
- }
- 85%{
-  transform:translateY(-2px) scale(.99);
- }
- 100%{
-  opacity:.65;
-  transform:translateY(0) scale(1);
- }
-}
-
-.game-controls{
- display:flex;
- flex-wrap:wrap;
- justify-content:center;
- gap:10px;
- margin:20px 0;
-}
-.game-controls button{flex:1;min-width:110px}
-
-.result{
- display:none;
- text-align:center;
- padding:27px;
- margin-top:20px;
- background:var(--panel);
- border:1px solid var(--accent2);
- border-radius:22px;
- box-shadow:0 12px 40px #0003;
-}
-.result h2{
- font-family:Orbitron,sans-serif;
- color:var(--accent2);
-}
-.result p{color:var(--muted)}
-
-.footer{
- text-align:center;
- color:var(--muted);
- font-size:10px;
- margin-top:35px;
- letter-spacing:3px;
-}
-
-.rules{
- color:var(--muted);
- line-height:2;
- text-align:left;
- padding-left:20px;
-}
-
-@media(max-width:550px){
- #app{padding:13px}
- .hero{padding:35px 5px 20px}
- .mode-grid{grid-template-columns:1fr}
- .setting{align-items:flex-start}
- .score-number{font-size:29px}
- .board-wrap{padding:7px}
- .game-header{align-items:center}
+    .panel {
+        height: 350px;
+        width: 100%;
+    }
 }
 </style>
 </head>
 
 <body>
-<div id="app">
 
-<section id="home" class="screen active">
- <div class="hero">
-  <div class="eyebrow">✦ THE ULTIMATE STRATEGY GAME ✦</div>
-  <h1>DOTS &<br>BOXES</h1>
-  <p>Think ahead. Connect the dots.<br>Claim every box. Rule the board.</p>
- </div>
+<header>HTML Editor</header>
 
- <div class="menu-card">
-  <div class="section-title">CHOOSE YOUR GAME</div>
-  <div class="mode-grid">
-   <button class="mode-card" onclick="newGame('computer')">
-    <div class="mode-icon">🤖</div>
-    <h3>VS COMPUTER</h3>
-    <p>Challenge the AI</p>
-   </button>
-   <button class="mode-card" onclick="newGame('two')">
-    <div class="mode-icon">👥</div>
-    <h3>2 PLAYERS</h3>
-    <p>Play with a friend</p>
-   </button>
-  </div>
-  <div class="menu-buttons" style="margin-top:15px">
-   <button class="btn secondary" onclick="showScreen('settings')">⚙ GAME SETTINGS</button>
-   <button class="btn secondary" onclick="showScreen('help')">HOW TO PLAY ?</button>
-  </div>
- </div>
-</section>
+<div class="toolbar">
+    <button class="run" onclick="runCode()">Run</button>
+    <button class="normal" onclick="clearCode()">Clear</button>
+    <button class="normal" onclick="copyCode()">Copy</button>
+    <button class="save" onclick="showSaveBox()">Save</button>
+</div>
 
-<section id="settings" class="screen">
- <div class="section-title">⚙ SETTINGS</div>
- <div class="settings-card">
+<div id="saveBox">
+    <input id="filename" type="text" placeholder="Enter file name">
+    <button class="save" onclick="saveCode()">Download</button>
+    <button class="normal" onclick="hideSaveBox()">Cancel</button>
+</div>
 
-  <div class="setting">
-   <div class="setting-info">
-    <strong>📐 Board Size</strong>
-    <small>Number of boxes per side</small>
-   </div>
-   <select id="boardSize">
-    <option value="3">3 x 3</option>
-    <option value="4" selected>4 x 4</option>
-    <option value="5">5 x 5</option>
-    <option value="6">6 x 6</option>
-   </select>
-  </div>
+<div class="workspace">
 
-  <div class="setting">
-   <div class="setting-info">
-    <strong>🧠 AI Difficulty</strong>
-    <small>How smart should the computer be?</small>
-   </div>
-   <select id="difficulty">
-    <option value="easy">Easy</option>
-    <option value="medium" selected>Medium</option>
-    <option value="hard">Hard</option>
-   </select>
-  </div>
+    <!-- LEFT SIDE: CODE -->
+    <div class="panel">
+        <h3>Code</h3>
+        <textarea id="editor" placeholder="Write your HTML code here..."></textarea>
+    </div>
 
-  <div class="setting">
-   <div class="setting-info">
-    <strong>🔊 Sound Effects</strong>
-    <small>Moves, scores and victories</small>
-   </div>
-   <input type="checkbox" id="sound" checked>
-  </div>
+    <!-- RIGHT SIDE: RESULT -->
+    <div class="panel">
+        <h3>Result</h3>
+        <iframe id="output" sandbox="allow-scripts allow-forms allow-modals allow-downloads"></iframe>
+    </div>
 
-  <div class="setting">
-   <div class="setting-info">
-    <strong>📳 Vibration</strong>
-    <small>On supported mobile devices</small>
-   </div>
-   <input type="checkbox" id="vibrate">
-  </div>
-
-  <button class="btn primary" style="width:100%;margin-top:22px" onclick="saveSettings()">SAVE SETTINGS</button>
- </div>
- <button class="btn secondary back" onclick="showScreen('home')">← BACK TO MENU</button>
-</section>
-
-<section id="help" class="screen">
- <div class="section-title">HOW TO PLAY</div>
- <div class="settings-card">
-  <h2>🎯 Your Mission</h2>
-  <ol class="rules">
-   <li>Connect two neighbouring dots to draw a line.</li>
-   <li>Complete the fourth side of a square to claim it.</li>
-   <li>Claiming a square gives you another turn.</li>
-   <li>Keep playing until every square is filled.</li>
-   <li>The player with the most squares wins!</li>
-  </ol>
-  <h2>🏆 Winning Strategy</h2>
-  <p class="rules">Think carefully before drawing your lines. Try to avoid giving your opponent an easy opportunity to complete a square.</p>
- </div>
- <button class="btn secondary back" onclick="showScreen('home')">← BACK</button>
-</section>
-
-<section id="game" class="screen">
- <div class="game-header">
-  <div class="game-title">DOTS<span> & BOXES</span></div>
-  <div class="badge" id="modeBadge">VS COMPUTER</div>
- </div>
-
- <div class="score-grid">
-  <div class="score-card active" id="card1" style="--player:var(--p1)">
-   <div class="score-name">🔴 PLAYER 1</div>
-   <div class="score-number" id="score1">0</div>
-   <div class="score-sub">YOUR SCORE</div>
-  </div>
-  <div class="score-card" id="card2" style="--player:var(--p2)">
-   <div class="score-name" id="name2">🤖 COMPUTER</div>
-   <div class="score-number" id="score2">0</div>
-   <div class="score-sub">OPPONENT SCORE</div>
-  </div>
- </div>
-
- <div class="turn-banner" id="status">🔴 PLAYER 1'S TURN</div>
-
- <div class="board-wrap">
-  <svg id="board" viewBox="0 0 400 400"></svg>
- </div>
-
- <div class="result" id="result">
-  <h2 id="resultTitle">YOU WIN!</h2>
-  <p id="resultDescription"></p>
-  <button class="btn primary" onclick="restart()">PLAY AGAIN ↻</button>
-  <button class="btn secondary" onclick="showScreen('home')">MAIN MENU</button>
- </div>
-
- <div class="game-controls">
-  <button class="btn primary" onclick="restart()">↻ RESTART</button>
-  <button class="btn secondary" onclick="showScreen('settings')">⚙ SETTINGS</button>
-  <button class="btn secondary" onclick="showScreen('home')">⌂ MENU</button>
- </div>
-</section>
-
-<div class="footer">DOTS ULTIMATE EDITION • HAVE FUN</div>
 </div>
 
 <script>
-const $=id=>document.getElementById(id);
-const NS="http://www.w3.org/2000/svg";
+const editor = document.getElementById("editor");
+const output = document.getElementById("output");
 
-let size=4,mode="computer",turn=1;
-let scores=[0,0],h=[],v=[],boxes=[];
-let over=false,thinking=false,timer=null,audio=null;
-let animatedBoxes=new Set();
-
-function showScreen(id){
- if(timer){clearTimeout(timer);timer=null}
- thinking=false;
- document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));
- $(id).classList.add("active");
-
- if(id==="game"&&mode==="computer"&&turn===2&&!over){
-  thinking=true;
-  $("status").textContent="🤖 COMPUTER IS THINKING...";
-  draw();
-  timer=setTimeout(computerMove,650);
- }
+function runCode() {
+    output.srcdoc = editor.value;
 }
 
-function saveSettings(){
- localStorage.setItem("dotsSettings",JSON.stringify({
-  size:$("boardSize").value,
-  difficulty:$("difficulty").value,
-  sound:$("sound").checked,
-  vibrate:$("vibrate").checked
- }));
- showScreen("home");
+function clearCode() {
+    editor.value = "";
+    output.srcdoc = "";
 }
 
-function loadSettings(){
- try{
-  const s=JSON.parse(localStorage.getItem("dotsSettings")||"{}");
-  if(s.size)$("boardSize").value=s.size;
-  if(s.difficulty)$("difficulty").value=s.difficulty;
-  if(s.sound!==undefined)$("sound").checked=s.sound;
-  if(s.vibrate!==undefined)$("vibrate").checked=s.vibrate;
- }catch(e){}
+async function copyCode() {
+    try {
+        await navigator.clipboard.writeText(editor.value);
+        alert("Code copied!");
+    } catch (error) {
+        editor.select();
+        document.execCommand("copy");
+        alert("Code copied!");
+    }
 }
 
-function newGame(m){
- mode=m;
- startGame();
+function showSaveBox() {
+    document.getElementById("saveBox").style.display = "flex";
+    document.getElementById("filename").focus();
 }
 
-function restart(){
- startGame();
+function hideSaveBox() {
+    document.getElementById("saveBox").style.display = "none";
 }
 
-function startGame(){
- if(timer)clearTimeout(timer);
- timer=null;
- size=Number($("boardSize").value);
- turn=1;
- scores=[0,0];
- over=false;
- thinking=false;
- animatedBoxes=new Set();
+function saveCode() {
+    let filename = document.getElementById("filename").value.trim();
 
- h=Array.from({length:size+1},()=>Array(size).fill(0));
- v=Array.from({length:size},()=>Array(size+1).fill(0));
- boxes=Array.from({length:size},()=>Array(size).fill(0));
-
- $("name2").textContent=mode==="computer"?"🤖 COMPUTER":"🔵 PLAYER 2";
- $("modeBadge").textContent=mode==="computer"?"🤖 VS COMPUTER":"👥 TWO PLAYERS";
- $("result").style.display="none";
-
- showScreen("game");
- updateUI();
- draw();
-}
-
-function svgEl(tag,attrs){
- const e=document.createElementNS(NS,tag);
- for(const k in attrs)e.setAttribute(k,attrs[k]);
- return e;
-}
-
-function draw(){
- const board=$("board");
- board.innerHTML="";
- const m=35,step=330/size;
-
- for(let r=0;r<size;r++){
-  for(let c=0;c<size;c++){
-   if(boxes[r][c]){
-    const key=r+"-"+c;
-
-    const rect=svgEl("rect",{
-     x:m+c*step+4,
-     y:m+r*step+4,
-     width:step-8,
-     height:step-8,
-     rx:8,
-     fill:boxes[r][c]===1?"var(--p1)":"var(--p2)",
-     opacity:.65
-    });
-
-    // Animate only the first time this box is drawn.
-    if(!animatedBoxes.has(key)){
-     rect.classList.add("box-fill");
-     animatedBoxes.add(key);
+    if (!filename) {
+        alert("Please enter a file name!");
+        return;
     }
 
-    board.appendChild(rect);
-   }
-  }
- }
+    filename = filename.replace(/[\\/:*?"<>|]/g, "_");
+    filename = filename.replace(/\.html$/i, "");
 
- for(let r=0;r<=size;r++){
-  for(let c=0;c<size;c++){
-   const x=m+c*step,y=m+r*step,owner=h[r][c];
+    const blob = new Blob([editor.value], {
+        type: "text/html"
+    });
 
-   board.appendChild(svgEl("line",{
-    x1:x,y1:y,x2:x+step,y2:y,
-    class:"line "+(owner===1?"p1":owner===2?"p2":"")
-   }));
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
 
-   if(!owner&&!over&&!thinking){
-    const hit=svgEl("line",{x1:x,y1:y,x2:x+step,y2:y,class:"hit"});
-    hit.addEventListener("click",()=>move("h",r,c));
-    board.appendChild(hit);
-   }
-  }
- }
+    link.href = url;
+    link.download = filename + ".html";
+    link.click();
 
- for(let r=0;r<size;r++){
-  for(let c=0;c<=size;c++){
-   const x=m+c*step,y=m+r*step,owner=v[r][c];
-
-   board.appendChild(svgEl("line",{
-    x1:x,y1:y,x2:x,y2:y+step,
-    class:"line "+(owner===1?"p1":owner===2?"p2":"")
-   }));
-
-   if(!owner&&!over&&!thinking){
-    const hit=svgEl("line",{x1:x,y1:y,x2:x,y2:y+step,class:"hit"});
-    hit.addEventListener("click",()=>move("v",r,c));
-    board.appendChild(hit);
-   }
-  }
- }
-
- for(let r=0;r<=size;r++){
-  for(let c=0;c<=size;c++){
-   board.appendChild(svgEl("circle",{
-    cx:m+c*step,cy:m+r*step,r:7,class:"dot"
-   }));
-  }
- }
+    URL.revokeObjectURL(url);
+    hideSaveBox();
 }
 
-function neighbours(move){
- if(move.type==="h"){
-  const a=[];
-  if(move.r>0)a.push([move.r-1,move.c]);
-  if(move.r<size)a.push([move.r,move.c]);
-  return a;
- }
- const a=[];
- if(move.c>0)a.push([move.r,move.c-1]);
- if(move.c<size)a.push([move.r,move.c]);
- return a;
-}
-
-function sides(r,c){
- return[h[r][c],h[r+1][c],v[r][c],v[r][c+1]];
-}
-
-function moves(){
- const a=[];
- for(let r=0;r<=size;r++)
-  for(let c=0;c<size;c++)
-   if(!h[r][c])a.push({type:"h",r,c});
- for(let r=0;r<size;r++)
-  for(let c=0;c<=size;c++)
-   if(!v[r][c])a.push({type:"v",r,c});
- return a;
-}
-
-function points(move){
- const arr=neighbours(move);
- if(move.type==="h")h[move.r][move.c]=-1;
- else v[move.r][move.c]=-1;
- let n=0;
- for(const [r,c] of arr)
-  if(!boxes[r][c]&&sides(r,c).every(Boolean))n++;
- if(move.type==="h")h[move.r][move.c]=0;
- else v[move.r][move.c]=0;
- return n;
-}
-
-function risk(move){
- if(move.type==="h")h[move.r][move.c]=-1;
- else v[move.r][move.c]=-1;
- let n=0;
- for(const [r,c] of neighbours(move)){
-  if(!boxes[r][c]){
-   const count=sides(r,c).filter(Boolean).length;
-   if(count===3)n+=100;
-   else if(count===2)n+=2;
-  }
- }
- if(move.type==="h")h[move.r][move.c]=0;
- else v[move.r][move.c]=0;
- return n;
-}
-
-function sound(type){
- if(!$("sound").checked)return;
- try{
-  audio=audio||new(window.AudioContext||window.webkitAudioContext)();
-  if(audio.state==="suspended")audio.resume();
-  const osc=audio.createOscillator(),gain=audio.createGain();
-  osc.frequency.value=type==="win"?900:type==="score"?700:400;
-  gain.gain.setValueAtTime(.1,audio.currentTime);
-  gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.2);
-  osc.connect(gain);gain.connect(audio.destination);
-  osc.start();osc.stop(audio.currentTime+.2);
- }catch(e){}
-}
-
-function move(type,r,c){
- if(over||thinking)return;
- if(type==="h"&&h[r][c])return;
- if(type==="v"&&v[r][c])return;
-
- const mv={type,r,c};
- sound("move");
- if($("vibrate").checked&&navigator.vibrate)navigator.vibrate(30);
-
- if(type==="h")h[r][c]=turn;
- else v[r][c]=turn;
-
- let gained=0;
- for(const [br,bc] of neighbours(mv)){
-  if(!boxes[br][bc]&&sides(br,bc).every(Boolean)){
-   boxes[br][bc]=turn;
-   gained++;
-  }
- }
-
- scores[turn-1]+=gained;
- if(gained)sound("score");
- else turn=turn===1?2:1;
-
- updateUI();
- draw();
-
- if(scores[0]+scores[1]===size*size){
-  finish();
-  return;
- }
-
- if(mode==="computer"&&turn===2){
-  thinking=true;
-  $("status").textContent="🤖 COMPUTER IS THINKING...";
-  draw();
-  timer=setTimeout(computerMove,650);
- }
-}
-
-function computerMove(){
- timer=null;
- if(over||mode!=="computer"||turn!==2)return;
-
- const all=moves();
- if(!all.length)return;
-
- const scoring=all.filter(m=>points(m)>0);
- const safe=all.filter(m=>points(m)===0);
- const difficulty=$("difficulty").value;
- let chosen;
-
- if(scoring.length){
-  chosen=scoring[Math.floor(Math.random()*scoring.length)];
- }else if(difficulty==="easy"){
-  chosen=all[Math.floor(Math.random()*all.length)];
- }else if(difficulty==="medium"){
-  const pool=safe.length?safe:all;
-  chosen=pool[Math.floor(Math.random()*pool.length)];
- }else{
-  const pool=safe.length?safe:all;
-  pool.sort((a,b)=>risk(a)-risk(b));
-  chosen=pool[0];
- }
-
- thinking=false;
- move(chosen.type,chosen.r,chosen.c);
-}
-
-function updateUI(){
- $("score1").textContent=scores[0];
- $("score2").textContent=scores[1];
- $("card1").classList.toggle("active",turn===1);
- $("card2").classList.toggle("active",turn===2);
-
- $("status").textContent=
-  turn===1?"🔴 PLAYER 1'S TURN":
-  mode==="computer"?"🤖 COMPUTER'S TURN":"🔵 PLAYER 2'S TURN";
-}
-
-function finish(){
- over=true;
- thinking=false;
- draw();
-
- let title,description;
- if(scores[0]===scores[1]){
-  title="IT'S A DRAW!";
-  description="An incredibly close game!";
- }else if(scores[0]>scores[1]){
-  title=mode==="computer"?"🏆 YOU WIN!":"🏆 PLAYER 1 WINS!";
-  description="Congratulations! You claimed the most boxes.";
- }else{
-  title=mode==="computer"?"🤖 COMPUTER WINS!":"🏆 PLAYER 2 WINS!";
-  description="Better luck next time!";
- }
-
- $("resultTitle").textContent=title;
- $("resultDescription").textContent=
-  description+" Final score: "+scores[0]+" – "+scores[1];
- $("result").style.display="block";
- $("status").textContent="GAME OVER";
- sound("win");
-}
-
-loadSettings();
+editor.addEventListener("keydown", function(event) {
+    if (event.ctrlKey && event.key === "Enter") {
+        runCode();
+    }
+});
 </script>
+
 </body>
 </html>
