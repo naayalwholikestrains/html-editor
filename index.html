@@ -49,24 +49,6 @@ button {
     color: black;
 }
 
-#saveBox {
-    display: none;
-    padding: 12px;
-    margin: 0 12px;
-    background: #f1f1f1;
-    border-radius: 5px;
-    gap: 10px;
-    align-items: center;
-    flex-wrap: wrap;
-}
-
-#filename {
-    padding: 10px;
-    font-size: 15px;
-    border: 1px solid #aaa;
-    border-radius: 4px;
-}
-
 .workspace {
     display: flex;
     flex-direction: row;
@@ -126,27 +108,22 @@ iframe {
     <button class="run" onclick="runCode()">Run</button>
     <button class="normal" onclick="clearCode()">Clear</button>
     <button class="normal" onclick="copyCode()">Copy</button>
-    <button class="save" onclick="showSaveBox()">Save</button>
-</div>
-
-<div id="saveBox">
-    <input id="filename" type="text" placeholder="Enter file name">
-    <button class="save" onclick="saveCode()">Download</button>
-    <button class="normal" onclick="hideSaveBox()">Cancel</button>
+    <button class="save" onclick="saveCode()">Save</button>
 </div>
 
 <div class="workspace">
 
-    <!-- LEFT SIDE: CODE -->
+    <!-- CODE ON THE LEFT -->
     <div class="panel">
         <h3>Code</h3>
         <textarea id="editor" placeholder="Write your HTML code here..."></textarea>
     </div>
 
-    <!-- RIGHT SIDE: RESULT -->
+    <!-- RESULT ON THE RIGHT -->
     <div class="panel">
         <h3>Result</h3>
-        <iframe id="output" sandbox="allow-scripts allow-forms allow-modals allow-downloads"></iframe>
+        <iframe id="output"
+        sandbox="allow-scripts allow-forms allow-modals allow-downloads"></iframe>
     </div>
 
 </div>
@@ -175,39 +152,38 @@ async function copyCode() {
     }
 }
 
-function showSaveBox() {
-    document.getElementById("saveBox").style.display = "flex";
-    document.getElementById("filename").focus();
-}
+async function saveCode() {
 
-function hideSaveBox() {
-    document.getElementById("saveBox").style.display = "none";
-}
-
-function saveCode() {
-    let filename = document.getElementById("filename").value.trim();
-
-    if (!filename) {
-        alert("Please enter a file name!");
+    if (!window.showSaveFilePicker) {
+        alert("Please open this editor in Chrome or Edge using HTTPS or localhost to use the file picker.");
         return;
     }
 
-    filename = filename.replace(/[\\/:*?"<>|]/g, "_");
-    filename = filename.replace(/\.html$/i, "");
+    try {
+        // Open the Windows file picker
+        const fileHandle = await window.showSaveFilePicker({
+            suggestedName: "my-website.html",
+            types: [{
+                description: "HTML Files",
+                accept: {
+                    "text/html": [".html"]
+                }
+            }]
+        });
 
-    const blob = new Blob([editor.value], {
-        type: "text/html"
-    });
+        // Save directly to the selected file
+        const writable = await fileHandle.createWritable();
 
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
+        await writable.write(editor.value);
+        await writable.close();
 
-    link.href = url;
-    link.download = filename + ".html";
-    link.click();
+        alert("File saved successfully!");
 
-    URL.revokeObjectURL(url);
-    hideSaveBox();
+    } catch (error) {
+        if (error.name !== "AbortError") {
+            alert("Could not save file: " + error.message);
+        }
+    }
 }
 
 editor.addEventListener("keydown", function(event) {
