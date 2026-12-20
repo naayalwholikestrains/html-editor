@@ -14,47 +14,91 @@
 body {
     margin: 0;
     font-family: Arial, sans-serif;
-    background: white;
+    background: #ffffff;
+    color: #202938;
 }
 
 header {
-    padding: 15px;
-    border-bottom: 1px solid #ddd;
-    font-size: 24px;
+    background: white;
+    padding: 20px 28px;
+    border-bottom: 1px solid #eeeeee;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 23px;
     font-weight: bold;
 }
 
+.logo {
+    background: #2563eb;
+    color: white;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+}
+
+.subtitle {
+    color: #8993a4;
+    font-size: 13px;
+    font-weight: normal;
+}
+
 .toolbar {
-    padding: 12px;
     display: flex;
     gap: 10px;
+    padding: 18px 25px;
+    align-items: center;
     flex-wrap: wrap;
+    background: white;
 }
 
 button {
     border: none;
-    padding: 10px 18px;
+    padding: 11px 19px;
     cursor: pointer;
-    border-radius: 4px;
-    font-size: 15px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    transition: 0.2s;
 }
 
-.run, .save {
-    background: #04AA6D;
+button:hover {
+    transform: translateY(-2px);
+    filter: brightness(0.96);
+}
+
+.run {
+    background: #2563eb;
+    color: white;
+}
+
+.save {
+    background: #059669;
     color: white;
 }
 
 .normal {
-    background: #e7e9eb;
-    color: black;
+    background: #f5f6f8;
+    color: #374151;
+    border: 1px solid #e5e7eb;
 }
 
 .workspace {
     display: flex;
-    flex-direction: row;
-    gap: 12px;
-    padding: 10px;
-    height: calc(100vh - 115px);
+    gap: 18px;
+    padding: 0 25px 25px;
+    height: calc(100vh - 145px);
+    min-height: 400px;
+    background: white;
 }
 
 .panel {
@@ -62,39 +106,104 @@ button {
     min-width: 0;
     display: flex;
     flex-direction: column;
+    background: white;
+    border: 1px solid #e1e5ec;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(20, 35, 60, 0.04);
 }
 
-.panel h3 {
-    margin: 5px 0 10px;
+.panel-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid #eeeeee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    font-weight: bold;
+    background: white;
+}
+
+.panel-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #2563eb;
+}
+
+.preview-dot {
+    background: #10b981;
+}
+
+.panel-tag {
+    color: #9ca3af;
+    font-size: 11px;
+    font-weight: normal;
 }
 
 textarea {
     width: 100%;
     flex: 1;
     resize: none;
-    padding: 15px;
-    font-family: monospace;
-    font-size: 15px;
-    border: 1px solid #ccc;
+    padding: 20px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    background: #ffffff;
+    color: #202938;
+    border: none;
     outline: none;
+    tab-size: 4;
+}
+
+textarea::placeholder {
+    color: #a0a8b5;
 }
 
 iframe {
     width: 100%;
     flex: 1;
-    border: 1px solid #ccc;
+    border: none;
+    background: white;
+}
+
+footer {
+    padding: 10px 25px;
+    color: #929baa;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
     background: white;
 }
 
 @media (max-width: 700px) {
+    header {
+        padding: 15px;
+    }
+
+    .toolbar {
+        padding: 15px;
+    }
+
     .workspace {
         flex-direction: column;
         height: auto;
+        padding: 0 15px 20px;
     }
 
     .panel {
         height: 350px;
         width: 100%;
+    }
+
+    footer {
+        padding: 10px 15px;
     }
 }
 </style>
@@ -102,31 +211,59 @@ iframe {
 
 <body>
 
-<header>HTML Editor</header>
+<header>
+    <div class="brand">
+        <div class="logo">&lt;/&gt;</div>
+        <div>
+            HTML Editor
+            <div class="subtitle">Write, run and preview your code</div>
+        </div>
+    </div>
+</header>
 
 <div class="toolbar">
-    <button class="run" onclick="runCode()">Run</button>
+    <button class="run" onclick="runCode()">▶ Run</button>
     <button class="normal" onclick="clearCode()">Clear</button>
-    <button class="normal" onclick="copyCode()">Copy</button>
-    <button class="save" onclick="saveCode()">Save</button>
+    <button class="normal" onclick="copyCode()">Copy Code</button>
+    <button class="save" onclick="saveCode()">↓ Save</button>
 </div>
 
 <div class="workspace">
 
-    <!-- CODE ON THE LEFT -->
     <div class="panel">
-        <h3>Code</h3>
-        <textarea id="editor" placeholder="Write your HTML code here..."></textarea>
+        <div class="panel-header">
+            <div class="panel-label">
+                <span class="dot"></span>
+                Code Editor
+            </div>
+            <span class="panel-tag">HTML</span>
+        </div>
+
+        <textarea id="editor"
+        spellcheck="false"
+        placeholder="Write your code here..."></textarea>
     </div>
 
-    <!-- RESULT ON THE RIGHT -->
     <div class="panel">
-        <h3>Result</h3>
+        <div class="panel-header">
+            <div class="panel-label">
+                <span class="dot preview-dot"></span>
+                Live Preview
+            </div>
+            <span class="panel-tag">RESULT</span>
+        </div>
+
         <iframe id="output"
+        title="HTML result preview"
         sandbox="allow-scripts allow-forms allow-modals allow-downloads"></iframe>
     </div>
 
 </div>
+
+<footer>
+    <span>HTML Editor</span>
+    <span>Press Ctrl + Enter to run your code</span>
+</footer>
 
 <script>
 const editor = document.getElementById("editor");
@@ -137,6 +274,11 @@ function runCode() {
 }
 
 function clearCode() {
+    if (editor.value.trim() !== "" &&
+        !confirm("Are you sure you want to clear your code?")) {
+        return;
+    }
+
     editor.value = "";
     output.srcdoc = "";
 }
@@ -144,23 +286,21 @@ function clearCode() {
 async function copyCode() {
     try {
         await navigator.clipboard.writeText(editor.value);
-        alert("Code copied!");
+        alert("Code copied successfully!");
     } catch (error) {
         editor.select();
         document.execCommand("copy");
-        alert("Code copied!");
+        alert("Code copied successfully!");
     }
 }
 
 async function saveCode() {
-
     if (!window.showSaveFilePicker) {
-        alert("Please open this editor in Chrome or Edge using HTTPS or localhost to use the file picker.");
+        alert("Please use Chrome or Edge on HTTPS or localhost to save files.");
         return;
     }
 
     try {
-        // Open the Windows file picker
         const fileHandle = await window.showSaveFilePicker({
             suggestedName: "my-website.html",
             types: [{
@@ -171,9 +311,7 @@ async function saveCode() {
             }]
         });
 
-        // Save directly to the selected file
         const writable = await fileHandle.createWritable();
-
         await writable.write(editor.value);
         await writable.close();
 
@@ -189,6 +327,20 @@ async function saveCode() {
 editor.addEventListener("keydown", function(event) {
     if (event.ctrlKey && event.key === "Enter") {
         runCode();
+    }
+
+    if (event.key === "Tab") {
+        event.preventDefault();
+
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+
+        editor.value =
+            editor.value.substring(0, start) +
+            "    " +
+            editor.value.substring(end);
+
+        editor.selectionStart = editor.selectionEnd = start + 4;
     }
 });
 </script>
