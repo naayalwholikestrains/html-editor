@@ -38,8 +38,8 @@ header {
 .logo {
     background: #2563eb;
     color: white;
-    width: 38px;
-    height: 38px;
+    width: 42px;
+    height: 42px;
     border-radius: 10px;
     display: grid;
     place-items: center;
@@ -63,9 +63,9 @@ header {
 
 button {
     border: none;
-    padding: 11px 19px;
+    padding: 12px 19px;
     cursor: pointer;
-    border-radius: 8px;
+    border-radius: 9px;
     font-size: 14px;
     font-weight: bold;
     transition: 0.2s;
@@ -160,7 +160,7 @@ textarea {
     font-family: Consolas, Monaco, monospace;
     font-size: 14px;
     line-height: 1.7;
-    background: #ffffff;
+    background: white;
     color: #202938;
     border: none;
     outline: none;
@@ -187,19 +187,13 @@ footer {
     background: white;
 }
 
-/* FULL SCREEN MODE */
+/* FULL SCREEN */
 :fullscreen {
     background: white;
 }
 
-:fullscreen body {
-    min-height: 100vh;
-    overflow: auto;
-}
-
 :fullscreen .workspace {
     height: calc(100vh - 145px);
-    min-height: 300px;
 }
 
 @media (max-width: 700px) {
@@ -236,21 +230,33 @@ footer {
         <div class="logo">&lt;/&gt;</div>
         <div>
             HTML Editor
-            <div class="subtitle">Write, run and preview your code</div>
+            <div class="subtitle">
+                Write, run and preview your code
+            </div>
         </div>
     </div>
 </header>
 
+<!-- TOOLBAR -->
 <div class="toolbar">
     <button class="run" onclick="runCode()">▶ Run</button>
+
     <button class="normal" onclick="clearCode()">Clear</button>
+
     <button class="normal" onclick="copyCode()">Copy Code</button>
+
     <button class="save" onclick="saveCode()">↓ Save</button>
-    <button class="fullscreen" onclick="toggleFullscreen()" id="fullscreenButton">
+
+    <!-- FULL SCREEN BUTTON -->
+    <button
+        class="fullscreen"
+        id="fullscreenButton"
+        onclick="toggleFullscreen()">
         ⛶ Full Screen
     </button>
 </div>
 
+<!-- EDITOR AND PREVIEW -->
 <div class="workspace">
 
     <div class="panel">
@@ -262,9 +268,10 @@ footer {
             <span class="panel-tag">HTML</span>
         </div>
 
-        <textarea id="editor"
-        spellcheck="false"
-        placeholder="Write your code here..."></textarea>
+        <textarea
+            id="editor"
+            spellcheck="false"
+            placeholder="Write your code here..."></textarea>
     </div>
 
     <div class="panel">
@@ -276,9 +283,11 @@ footer {
             <span class="panel-tag">RESULT</span>
         </div>
 
-        <iframe id="output"
-        title="HTML result preview"
-        sandbox="allow-scripts allow-forms allow-modals allow-downloads"></iframe>
+        <iframe
+            id="output"
+            title="HTML result preview"
+            sandbox="allow-scripts allow-forms allow-modals allow-downloads">
+        </iframe>
     </div>
 
 </div>
@@ -293,13 +302,17 @@ const editor = document.getElementById("editor");
 const output = document.getElementById("output");
 const fullscreenButton = document.getElementById("fullscreenButton");
 
+// RUN CODE
 function runCode() {
     output.srcdoc = editor.value;
 }
 
+// CLEAR CODE
 function clearCode() {
-    if (editor.value.trim() !== "" &&
-        !confirm("Are you sure you want to clear your code?")) {
+    if (
+        editor.value.trim() !== "" &&
+        !confirm("Are you sure you want to clear your code?")
+    ) {
         return;
     }
 
@@ -307,6 +320,7 @@ function clearCode() {
     output.srcdoc = "";
 }
 
+// COPY CODE
 async function copyCode() {
     try {
         await navigator.clipboard.writeText(editor.value);
@@ -318,6 +332,7 @@ async function copyCode() {
     }
 }
 
+// SAVE CODE
 async function saveCode() {
     if (!window.showSaveFilePicker) {
         alert("Please use Chrome or Edge on HTTPS or localhost to save files.");
@@ -357,11 +372,11 @@ async function toggleFullscreen() {
             await document.exitFullscreen();
         }
     } catch (error) {
-        alert("Full screen could not be enabled. Try opening this website directly in a browser.");
+        alert("Fullscreen could not be enabled. Please try opening the website directly in your browser.");
     }
 }
 
-// Update button whenever fullscreen changes, including when Esc is pressed.
+// UPDATE FULL SCREEN BUTTON
 document.addEventListener("fullscreenchange", function() {
     if (document.fullscreenElement) {
         fullscreenButton.textContent = "✕ Exit Full Screen";
@@ -370,7 +385,9 @@ document.addEventListener("fullscreenchange", function() {
     }
 });
 
+// KEYBOARD SHORTCUTS
 editor.addEventListener("keydown", function(event) {
+
     if (event.ctrlKey && event.key === "Enter") {
         event.preventDefault();
         runCode();
