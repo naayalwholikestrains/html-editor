@@ -95,6 +95,8 @@ button:hover {
 .fullscreen {
     background: #2563eb;
     color: white;
+    padding: 8px 13px;
+    font-size: 12px;
 }
 
 .workspace {
@@ -124,6 +126,7 @@ button:hover {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
     font-size: 14px;
     font-weight: bold;
     background: white;
@@ -152,6 +155,12 @@ button:hover {
     font-weight: normal;
 }
 
+.preview-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
 textarea {
     width: 100%;
     flex: 1;
@@ -176,6 +185,32 @@ iframe {
     flex: 1;
     border: none;
     background: white;
+    min-height: 0;
+}
+
+/* LIVE PREVIEW FULL SCREEN */
+.panel.preview-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-width: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: white;
+}
+
+.panel.preview-fullscreen iframe {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+}
+
+.panel.preview-fullscreen .panel-header {
+    flex-shrink: 0;
 }
 
 footer {
@@ -185,15 +220,6 @@ footer {
     display: flex;
     justify-content: space-between;
     background: white;
-}
-
-/* FULL SCREEN */
-:fullscreen {
-    background: white;
-}
-
-:fullscreen .workspace {
-    height: calc(100vh - 145px);
 }
 
 @media (max-width: 700px) {
@@ -213,6 +239,11 @@ footer {
 
     .panel {
         height: 350px;
+        width: 100%;
+    }
+
+    .panel.preview-fullscreen {
+        height: 100dvh;
         width: 100%;
     }
 
@@ -240,25 +271,15 @@ footer {
 <!-- TOOLBAR -->
 <div class="toolbar">
     <button class="run" onclick="runCode()">▶ Run</button>
-
     <button class="normal" onclick="clearCode()">Clear</button>
-
     <button class="normal" onclick="copyCode()">Copy Code</button>
-
     <button class="save" onclick="saveCode()">↓ Save</button>
-
-    <!-- FULL SCREEN BUTTON -->
-    <button
-        class="fullscreen"
-        id="fullscreenButton"
-        onclick="toggleFullscreen()">
-        ⛶ Full Screen
-    </button>
 </div>
 
 <!-- EDITOR AND PREVIEW -->
 <div class="workspace">
 
+    <!-- CODE EDITOR -->
     <div class="panel">
         <div class="panel-header">
             <div class="panel-label">
@@ -274,13 +295,24 @@ footer {
             placeholder="Write your code here..."></textarea>
     </div>
 
-    <div class="panel">
+    <!-- LIVE PREVIEW -->
+    <div class="panel" id="previewPanel">
         <div class="panel-header">
             <div class="panel-label">
                 <span class="dot preview-dot"></span>
                 Live Preview
             </div>
-            <span class="panel-tag">RESULT</span>
+
+            <div class="preview-actions">
+                <span class="panel-tag">RESULT</span>
+
+                <button
+                    class="fullscreen"
+                    id="previewFullscreenButton"
+                    onclick="togglePreviewFullscreen()">
+                    ⛶ Full Screen
+                </button>
+            </div>
         </div>
 
         <iframe
@@ -300,7 +332,9 @@ footer {
 <script>
 const editor = document.getElementById("editor");
 const output = document.getElementById("output");
-const fullscreenButton = document.getElementById("fullscreenButton");
+const previewPanel = document.getElementById("previewPanel");
+const previewFullscreenButton =
+    document.getElementById("previewFullscreenButton");
 
 // RUN CODE
 function runCode() {
@@ -363,27 +397,15 @@ async function saveCode() {
     }
 }
 
-// FULL SCREEN
-async function toggleFullscreen() {
-    try {
-        if (!document.fullscreenElement) {
-            await document.documentElement.requestFullscreen();
-        } else {
-            await document.exitFullscreen();
-        }
-    } catch (error) {
-        alert("Fullscreen could not be enabled. Please try opening the website directly in your browser.");
-    }
-}
+// LIVE PREVIEW FULL SCREEN
+function togglePreviewFullscreen() {
+    const isFullscreen =
+        previewPanel.classList.toggle("preview-fullscreen");
 
-// UPDATE FULL SCREEN BUTTON
-document.addEventListener("fullscreenchange", function() {
-    if (document.fullscreenElement) {
-        fullscreenButton.textContent = "✕ Exit Full Screen";
-    } else {
-        fullscreenButton.textContent = "⛶ Full Screen";
-    }
-});
+    previewFullscreenButton.textContent = isFullscreen
+        ? "✕ Exit Full Screen"
+        : "⛶ Full Screen";
+}
 
 // KEYBOARD SHORTCUTS
 editor.addEventListener("keydown", function(event) {
@@ -405,6 +427,17 @@ editor.addEventListener("keydown", function(event) {
             editor.value.substring(end);
 
         editor.selectionStart = editor.selectionEnd = start + 4;
+    }
+});
+
+// ESCAPE KEY EXITS PREVIEW FULL SCREEN
+document.addEventListener("keydown", function(event) {
+    if (
+        event.key === "Escape" &&
+        previewPanel.classList.contains("preview-fullscreen")
+    ) {
+        previewPanel.classList.remove("preview-fullscreen");
+        previewFullscreenButton.textContent = "⛶ Full Screen";
     }
 });
 </script>
