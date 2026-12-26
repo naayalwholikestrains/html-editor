@@ -188,13 +188,18 @@ footer {
 }
 
 /* FULL SCREEN MODE */
-body:fullscreen {
-    overflow: auto;
+:fullscreen {
     background: white;
 }
 
-body:fullscreen .workspace {
+:fullscreen body {
+    min-height: 100vh;
+    overflow: auto;
+}
+
+:fullscreen .workspace {
     height: calc(100vh - 145px);
+    min-height: 300px;
 }
 
 @media (max-width: 700px) {
@@ -241,7 +246,9 @@ body:fullscreen .workspace {
     <button class="normal" onclick="clearCode()">Clear</button>
     <button class="normal" onclick="copyCode()">Copy Code</button>
     <button class="save" onclick="saveCode()">↓ Save</button>
-    <button class="fullscreen" onclick="toggleFullscreen()" id="fullscreenButton">⛶ Full Screen</button>
+    <button class="fullscreen" onclick="toggleFullscreen()" id="fullscreenButton">
+        ⛶ Full Screen
+    </button>
 </div>
 
 <div class="workspace">
@@ -350,17 +357,22 @@ async function toggleFullscreen() {
             await document.exitFullscreen();
         }
     } catch (error) {
-        alert("Full screen is not supported by this browser.");
+        alert("Full screen could not be enabled. Try opening this website directly in a browser.");
     }
 }
 
+// Update button whenever fullscreen changes, including when Esc is pressed.
 document.addEventListener("fullscreenchange", function() {
-    fullscreenButton.textContent =
-        document.fullscreenElement ? "✕ Exit Full Screen" : "⛶ Full Screen";
+    if (document.fullscreenElement) {
+        fullscreenButton.textContent = "✕ Exit Full Screen";
+    } else {
+        fullscreenButton.textContent = "⛶ Full Screen";
+    }
 });
 
 editor.addEventListener("keydown", function(event) {
     if (event.ctrlKey && event.key === "Enter") {
+        event.preventDefault();
         runCode();
     }
 
