@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,17 +13,15 @@
 body {
     margin: 0;
     font-family: Arial, sans-serif;
-    background: #ffffff;
+    background: white;
     color: #202938;
 }
 
 header {
-    background: white;
     padding: 20px 28px;
     border-bottom: 1px solid #eeeeee;
     display: flex;
     align-items: center;
-    justify-content: space-between;
 }
 
 .brand {
@@ -58,7 +55,6 @@ header {
     padding: 18px 25px;
     align-items: center;
     flex-wrap: wrap;
-    background: white;
 }
 
 button {
@@ -92,7 +88,8 @@ button:hover {
     border: 1px solid #e5e7eb;
 }
 
-.fullscreen {
+.fullscreen,
+.exit-fullscreen {
     background: #2563eb;
     color: white;
     padding: 8px 13px;
@@ -105,7 +102,6 @@ button:hover {
     padding: 0 25px 25px;
     height: calc(100vh - 145px);
     min-height: 400px;
-    background: white;
 }
 
 .panel {
@@ -130,6 +126,7 @@ button:hover {
     font-size: 14px;
     font-weight: bold;
     background: white;
+    flex-shrink: 0;
 }
 
 .panel-label {
@@ -188,38 +185,59 @@ iframe {
     min-height: 0;
 }
 
-/* LIVE PREVIEW FULL SCREEN */
-.panel.preview-fullscreen {
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-    width: 100%;
-    height: 100%;
-    height: 100dvh;
-    max-width: none;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-    background: white;
-}
-
-.panel.preview-fullscreen iframe {
-    flex: 1;
-    width: 100%;
-    height: 100%;
-}
-
-.panel.preview-fullscreen .panel-header {
-    flex-shrink: 0;
-}
-
 footer {
     padding: 10px 25px;
     color: #929baa;
     font-size: 12px;
     display: flex;
     justify-content: space-between;
-    background: white;
+}
+
+/* FULLSCREEN MODE */
+body.preview-mode {
+    overflow: hidden;
+}
+
+body.preview-mode header,
+body.preview-mode .toolbar,
+body.preview-mode footer,
+body.preview-mode #editorPanel {
+    display: none !important;
+}
+
+body.preview-mode .workspace {
+    position: fixed;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    z-index: 99999;
+}
+
+body.preview-mode #previewPanel {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+body.preview-mode #previewPanel > .panel-header {
+    justify-content: flex-start;
+}
+
+body.preview-mode #previewPanel iframe {
+    display: block;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
 }
 
 @media (max-width: 700px) {
@@ -239,11 +257,6 @@ footer {
 
     .panel {
         height: 350px;
-        width: 100%;
-    }
-
-    .panel.preview-fullscreen {
-        height: 100dvh;
         width: 100%;
     }
 
@@ -268,7 +281,6 @@ footer {
     </div>
 </header>
 
-<!-- TOOLBAR -->
 <div class="toolbar">
     <button class="run" onclick="runCode()">▶ Run</button>
     <button class="normal" onclick="clearCode()">Clear</button>
@@ -276,11 +288,10 @@ footer {
     <button class="save" onclick="saveCode()">↓ Save</button>
 </div>
 
-<!-- EDITOR AND PREVIEW -->
 <div class="workspace">
 
     <!-- CODE EDITOR -->
-    <div class="panel">
+    <div class="panel" id="editorPanel">
         <div class="panel-header">
             <div class="panel-label">
                 <span class="dot"></span>
@@ -295,8 +306,9 @@ footer {
             placeholder="Write your code here..."></textarea>
     </div>
 
-    <!-- LIVE PREVIEW -->
+    <!-- PREVIEW -->
     <div class="panel" id="previewPanel">
+
         <div class="panel-header">
             <div class="panel-label">
                 <span class="dot preview-dot"></span>
@@ -304,13 +316,19 @@ footer {
             </div>
 
             <div class="preview-actions">
-                <span class="panel-tag">RESULT</span>
-
                 <button
                     class="fullscreen"
                     id="previewFullscreenButton"
-                    onclick="togglePreviewFullscreen()">
+                    onclick="enterPreviewFullscreen()">
                     ⛶ Full Screen
+                </button>
+
+                <button
+                    class="exit-fullscreen"
+                    id="exitFullscreenButton"
+                    onclick="exitPreviewFullscreen()"
+                    hidden>
+                    ✕ Exit Full Screen
                 </button>
             </div>
         </div>
@@ -320,8 +338,8 @@ footer {
             title="HTML result preview"
             sandbox="allow-scripts allow-forms allow-modals allow-downloads">
         </iframe>
-    </div>
 
+    </div>
 </div>
 
 <footer>
@@ -332,9 +350,12 @@ footer {
 <script>
 const editor = document.getElementById("editor");
 const output = document.getElementById("output");
-const previewPanel = document.getElementById("previewPanel");
+
 const previewFullscreenButton =
     document.getElementById("previewFullscreenButton");
+
+const exitFullscreenButton =
+    document.getElementById("exitFullscreenButton");
 
 // RUN CODE
 function runCode() {
@@ -361,8 +382,13 @@ async function copyCode() {
         alert("Code copied successfully!");
     } catch (error) {
         editor.select();
-        document.execCommand("copy");
-        alert("Code copied successfully!");
+
+        try {
+            document.execCommand("copy");
+            alert("Code copied successfully!");
+        } catch (copyError) {
+            alert("Unable to copy the code.");
+        }
     }
 }
 
@@ -397,15 +423,31 @@ async function saveCode() {
     }
 }
 
-// LIVE PREVIEW FULL SCREEN
-function togglePreviewFullscreen() {
-    const isFullscreen =
-        previewPanel.classList.toggle("preview-fullscreen");
+// ENTER FULLSCREEN
+function enterPreviewFullscreen() {
+    document.body.classList.add("preview-mode");
 
-    previewFullscreenButton.textContent = isFullscreen
-        ? "✕ Exit Full Screen"
-        : "⛶ Full Screen";
+    previewFullscreenButton.hidden = true;
+    exitFullscreenButton.hidden = false;
 }
+
+// EXIT FULLSCREEN
+function exitPreviewFullscreen() {
+    document.body.classList.remove("preview-mode");
+
+    previewFullscreenButton.hidden = false;
+    exitFullscreenButton.hidden = true;
+}
+
+// ESCAPE KEY
+document.addEventListener("keydown", function(event) {
+    if (
+        event.key === "Escape" &&
+        document.body.classList.contains("preview-mode")
+    ) {
+        exitPreviewFullscreen();
+    }
+});
 
 // KEYBOARD SHORTCUTS
 editor.addEventListener("keydown", function(event) {
@@ -427,17 +469,6 @@ editor.addEventListener("keydown", function(event) {
             editor.value.substring(end);
 
         editor.selectionStart = editor.selectionEnd = start + 4;
-    }
-});
-
-// ESCAPE KEY EXITS PREVIEW FULL SCREEN
-document.addEventListener("keydown", function(event) {
-    if (
-        event.key === "Escape" &&
-        previewPanel.classList.contains("preview-fullscreen")
-    ) {
-        previewPanel.classList.remove("preview-fullscreen");
-        previewFullscreenButton.textContent = "⛶ Full Screen";
     }
 });
 </script>
